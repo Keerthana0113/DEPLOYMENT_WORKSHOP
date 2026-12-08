@@ -1,0 +1,16 @@
+# Secrets and local environment
+.env
+firebase-credentials.json
+*firebase-adminsdk*.json
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Runtime artifacts (created while testing)
+cache.json
+local_tickets.json

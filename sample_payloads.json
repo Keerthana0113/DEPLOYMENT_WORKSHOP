@@ -1,0 +1,47 @@
+[
+  {
+    "name": "P0 — Production auth / payments outage",
+    "description": "Critical incident: users cannot log in and checkout is failing.",
+    "payload": {
+      "raw_text": "URGENT PROD: Auth service returning 500 since 14:32 UTC. Users cannot log in. Checkout also failing with 'payment_intent_create failed'. Error spike in Datadog — auth + payments. Please escalate NOW.",
+      "repository": "org/core-service",
+      "author": "oncall-sre"
+    }
+  },
+  {
+    "name": "Messy Pull Request review",
+    "description": "A noisy PR description that still needs structured triage.",
+    "payload": {
+      "raw_text": "hey can someone look at my PR? i refactored the user session middleware and also touched rate limiting a bit. tests pass locally i think. maybe check auth/middleware.py and api/rate_limit.py? not sure if this is ready for merge lol",
+      "repository": "org/api-gateway",
+      "author": "dev-user"
+    }
+  },
+  {
+    "name": "P2 — UI typo bug",
+    "description": "Low-severity cosmetic bug in the settings page.",
+    "payload": {
+      "raw_text": "Minor bug: the Settings page button says 'Save Preferances' instead of 'Save Preferences'. Only noticed on desktop Chrome. Not blocking anyone.",
+      "repository": "org/web-ui",
+      "author": "design-intern"
+    }
+  },
+  {
+    "name": "Feature request — export CSV",
+    "description": "Product enhancement with no production impact.",
+    "payload": {
+      "raw_text": "Feature request: please add CSV export for the billing history table so finance can reconcile monthly invoices without copy-pasting from the UI.",
+      "repository": "org/billing-portal",
+      "author": "pm-finance"
+    }
+  },
+  {
+    "name": "Vague crash report",
+    "description": "Ambiguous report that the model must still classify usefully.",
+    "payload": {
+      "raw_text": "app crashed somehow when I clicked something in the dashboard? maybe related to the new graphs? stack trace was too long so I didn't paste it. happened twice today.",
+      "repository": "org/dashboard",
+      "author": "beta-tester"
+    }
+  }
+]

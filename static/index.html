@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GitTriage AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #13261f;
+      --muted: #4a6358;
+      --line: rgba(19, 38, 31, 0.12);
+      --panel: rgba(255, 252, 247, 0.82);
+      --accent: #c45c26;
+      --accent-deep: #9a3f12;
+      --ok: #1f6f54;
+      --warn: #a15c00;
+      --crit: #b42318;
+      --shadow: 0 18px 50px rgba(19, 38, 31, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "IBM Plex Sans", sans-serif;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #d8efe4 0%, transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, #f3e0cf 0%, transparent 50%),
+        linear-gradient(180deg, #f7f3eb 0%, #eef4f0 100%);
+    }
+
+    .shell {
+      width: min(920px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2.5rem 0 3.5rem;
+    }
+
+    .brand {
+      font-family: Fraunces, Georgia, serif;
+      font-size: clamp(2.4rem, 6vw, 3.6rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin: 0 0 0.75rem;
+      animation: rise 0.7s ease both;
+    }
+
+    .lede {
+      max-width: 36rem;
+      margin: 0 0 1.75rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.5;
+      animation: rise 0.7s ease 0.08s both;
+    }
+
+    .links {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.75rem;
+      animation: rise 0.7s ease 0.14s both;
+    }
+
+    .links a {
+      color: var(--accent-deep);
+      font-weight: 500;
+      text-underline-offset: 3px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow);
+      padding: 1.25rem 1.25rem 1.4rem;
+      animation: rise 0.7s ease 0.18s both;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0.85rem 0 0.4rem;
+    }
+
+    label:first-child { margin-top: 0; }
+
+    textarea, input {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fffefb;
+      color: var(--ink);
+      font: inherit;
+      padding: 0.75rem 0.85rem;
+      border-radius: 2px;
+    }
+
+    textarea {
+      min-height: 9rem;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    .samples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0 0.25rem;
+    }
+
+    .samples button {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.88rem;
+      padding: 0.4rem 0.7rem;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .samples button:hover {
+      background: rgba(196, 92, 38, 0.08);
+      border-color: rgba(196, 92, 38, 0.35);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-top: 1.15rem;
+      flex-wrap: wrap;
+    }
+
+    .primary {
+      border: 0;
+      background: var(--accent);
+      color: #fffaf5;
+      font: inherit;
+      font-weight: 600;
+      padding: 0.75rem 1.2rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .primary:hover { background: var(--accent-deep); }
+    .primary:active { transform: translateY(1px); }
+    .primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .result {
+      margin-top: 1.25rem;
+      display: none;
+      animation: rise 0.45s ease both;
+    }
+
+    .result.visible { display: block; }
+
+    .result-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 0.28rem 0.55rem;
+      border: 1px solid currentColor;
+    }
+
+    .badge.p0 { color: var(--crit); }
+    .badge.p1 { color: var(--warn); }
+    .badge.p2 { color: var(--ok); }
+    .badge.meta { color: var(--muted); border-color: var(--line); }
+
+    .summary {
+      font-family: Fraunces, Georgia, serif;
+      font-size: 1.35rem;
+      line-height: 1.3;
+      margin: 0 0 0.65rem;
+    }
+
+    .meta-grid {
+      display: grid;
+      gap: 0.45rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .meta-grid strong { color: var(--ink); font-weight: 600; }
+
+    .error {
+      margin-top: 1rem;
+      color: var(--crit);
+      display: none;
+    }
+
+    .error.visible { display: block; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+      .row { grid-template-columns: 1fr; }
+      .shell { padding-top: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <h1 class="brand">GitTriage AI</h1>
+    <p class="lede">
+      Paste a messy issue, PR, or incident note. Gemini classifies it, we save a ticket,
+      and critical items escalate automatically.
+    </p>
+
+    <div class="links">
+      <a href="/docs" target="_blank" rel="noopener">API docs (backend)</a>
+      <a href="/tickets" target="_blank" rel="noopener">Saved tickets JSON</a>
+    </div>
+
+    <section class="panel" aria-label="Triage form">
+      <form id="triage-form">
+        <label for="raw_text">Issue / PR / incident text</label>
+        <textarea id="raw_text" name="raw_text" required minlength="5"
+          placeholder="e.g. PROD: auth returning 500, users cannot log in..."></textarea>
+
+        <div class="samples" aria-label="Sample payloads">
+          <button type="button" data-sample="p0">Load P0 outage</button>
+          <button type="button" data-sample="pr">Load messy PR</button>
+          <button type="button" data-sample="p2">Load UI typo</button>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="repository">Repository</label>
+            <input id="repository" name="repository" value="org/core-service" />
+          </div>
+          <div>
+            <label for="author">Author</label>
+            <input id="author" name="author" value="dev-user" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="submit-btn" type="submit">Run triage</button>
+          <span class="hint" id="status-hint">Calls POST /triage on this same server.</span>
+        </div>
+      </form>
+
+      <p class="error" id="error" role="alert"></p>
+
+      <div class="result" id="result" aria-live="polite">
+        <div class="result-head" id="badges"></div>
+        <h2 class="summary" id="summary"></h2>
+        <div class="meta-grid" id="meta"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const samples = {
+      p0: {
+        raw_text:
+          "URGENT PROD: Auth service returning 500 since 14:32 UTC. Users cannot log in. Checkout also failing with 'payment_intent_create failed'. Error spike in Datadog — auth + payments. Please escalate NOW.",
+        repository: "org/core-service",
+        author: "oncall-sre",
+      },
+      pr: {
+        raw_text:
+          "hey can someone look at my PR? i refactored the user session middleware and also touched rate limiting a bit. tests pass locally i think. maybe check auth/middleware.py and api/rate_limit.py? not sure if this is ready for merge lol",
+        repository: "org/api-gateway",
+        author: "dev-user",
+      },
+      p2: {
+        raw_text:
+          "Minor bug: the Settings page button says 'Save Preferances' instead of 'Save Preferences'. Only noticed on desktop Chrome. Not blocking anyone.",
+        repository: "org/web-ui",
+        author: "design-intern",
+      },
+    };
+
+    const form = document.getElementById("triage-form");
+    const rawText = document.getElementById("raw_text");
+    const repository = document.getElementById("repository");
+    const author = document.getElementById("author");
+    const submitBtn = document.getElementById("submit-btn");
+    const statusHint = document.getElementById("status-hint");
+    const errorEl = document.getElementById("error");
+    const resultEl = document.getElementById("result");
+    const badgesEl = document.getElementById("badges");
+    const summaryEl = document.getElementById("summary");
+    const metaEl = document.getElementById("meta");
+
+    document.querySelectorAll("[data-sample]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sample = samples[btn.dataset.sample];
+        rawText.value = sample.raw_text;
+        repository.value = sample.repository;
+        author.value = sample.author;
+        hideError();
+      });
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      hideError();
+      resultEl.classList.remove("visible");
+      submitBtn.disabled = true;
+      statusHint.textContent = "Triaging with Gemini…";
+
+      try {
+        const response = await fetch("/triage", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            raw_text: rawText.value.trim(),
+            repository: repository.value.trim() || "org/core-service",
+            author: author.value.trim() || "dev-user",
+          }),
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const detail = data.detail;
+          const message =
+            typeof detail === "string"
+              ? detail
+              : Array.isArray(detail)
+                ? detail.map((d) => d.msg || JSON.stringify(d)).join("; ")
+                : `Request failed (${response.status})`;
+          throw new Error(message);
+        }
+
+        renderResult(data);
+        statusHint.textContent = data.cached
+          ? "Served from cache.json (same text as before)."
+          : "Fresh Gemini result saved as a ticket.";
+      } catch (err) {
+        showError(err.message || String(err));
+        statusHint.textContent = "Fix the error, then try again.";
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    function renderResult(data) {
+      const triage = data.triage || {};
+      const severity = triage.severity || "P2_NORMAL";
+      const sevClass =
+        severity.startsWith("P0") ? "p0" : severity.startsWith("P1") ? "p1" : "p2";
+
+      badgesEl.innerHTML = `
+        <span class="badge ${sevClass}">${escapeHtml(severity)}</span>
+        <span class="badge meta">${escapeHtml(triage.item_type || "unknown")}</span>
+        <span class="badge meta">${escapeHtml(triage.affected_module || "n/a")}</span>
+        ${data.event_triggered ? '<span class="badge p0">Escalated</span>' : ""}
+        ${data.cached ? '<span class="badge meta">Cached</span>' : ""}
+      `;
+
+      summaryEl.textContent = triage.summary || "No summary returned.";
+      metaEl.innerHTML = `
+        <div><strong>Suggested action:</strong> ${escapeHtml(triage.suggested_action || "—")}</div>
+        <div><strong>Ticket:</strong> ${escapeHtml(data.ticket_id || "—")}</div>
+        <div><strong>Storage:</strong> ${escapeHtml(data.storage_backend || "—")}</div>
+        <div><strong>Repo / author:</strong> ${escapeHtml(data.repository || "—")} · ${escapeHtml(data.author || "—")}</div>
+      `;
+      resultEl.classList.remove("visible");
+      void resultEl.offsetWidth;
+      resultEl.classList.add("visible");
+    }
+
+    function showError(message) {
+      errorEl.textContent = message;
+      errorEl.classList.add("visible");
+    }
+
+    function hideError() {
+      errorEl.textContent = "";
+      errorEl.classList.remove("visible");
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+  </script>
+</body>
+</html>

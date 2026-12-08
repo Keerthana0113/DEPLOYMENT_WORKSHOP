@@ -1,0 +1,12 @@
+# GitTriage AI — project dependencies (Python 3.10+)
+# Pin versions so environments stay consistent across machines.
+
+google-genai==2.34.0
+pydantic==2.14.4
+fastapi==0.115.14
+uvicorn[standard]==0.34.3
+firebase-admin==6.9.0
+python-dotenv==1.1.1
+requests==2.32.5
+pytest==8.4.2
+httpx==0.28.1
